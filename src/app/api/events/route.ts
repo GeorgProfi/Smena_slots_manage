@@ -147,15 +147,17 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { title, start_time, end_time, sub_shifts } = body;
+    const { title, start_time, end_time, sub_shifts, location } = body;
     if (!title || !start_time || !end_time) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
+    const eventLocation =
+      typeof location === "string" ? location : title;
 
     const admin = getAdmin();
     const { data: ev, error: evErr } = await admin
       .from("events")
-      .insert({ title, start_time, end_time, location: title })
+      .insert({ title, start_time, end_time, location: eventLocation })
       .select("id,title,start_time,end_time")
       .single();
     if (evErr) throw evErr;
@@ -188,22 +190,25 @@ export async function PUT(request: Request) {
     }
 
     const body = await request.json();
-    const { id, title, start_time, end_time, sub_shifts, force } = body as {
+    const { id, title, start_time, end_time, sub_shifts, force, location } = body as {
       id: string;
       title: string;
       start_time: string;
       end_time: string;
+      location?: string;
       sub_shifts?: Array<{ id?: string; role_name: string; start_time: string; end_time: string; capacity?: number }>;
       force?: boolean;
     };
     if (!id || !title || !start_time || !end_time) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
+    const eventLocation =
+      typeof location === "string" ? location : title;
 
     const admin = getAdmin();
     const { error: evErr } = await admin
       .from("events")
-      .update({ title, start_time, end_time, location: title })
+      .update({ title, start_time, end_time, location: eventLocation })
       .eq("id", id);
     if (evErr) throw evErr;
 

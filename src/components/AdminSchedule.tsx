@@ -19,13 +19,14 @@ import {
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import CreateEventModal from "./CreateEventModal";
 import { combineDateAndTimeInTimezone } from "@/lib/timezone";
-import { parseDeliveryPointsSetting } from "@/lib/delivery-points";
+import type { DeliveryPoint } from "@/lib/delivery-points";
 import { isValidUuid } from "@/lib/uuid";
 import { formatMonthYearRu } from "@/lib/i18n/labels";
 
 interface CalendarEvent {
   id: string;
   title: string;
+  location: string;
   start: Date;
   end: Date;
   subShifts: {
@@ -55,18 +56,22 @@ export default function AdminSchedule() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [timezone, setTimezone] = useState<string>("Europe/Brussels");
-  const [deliveryPoints, setDeliveryPoints] = useState<string[]>([]);
+  const [deliveryPoints, setDeliveryPoints] = useState<DeliveryPoint[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    // Load timezone setting first
     fetch("/api/settings")
       .then((res) => res.json())
       .then((data) => {
         if (data.timezone) {
           setTimezone(data.timezone);
         }
-        setDeliveryPoints(parseDeliveryPointsSetting(data.delivery_points));
+      })
+      .catch(() => {});
+    fetch("/api/admin/delivery-points")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setDeliveryPoints(data);
       })
       .catch(() => {});
   }, []);
@@ -83,6 +88,7 @@ export default function AdminSchedule() {
     data.map((evt: any) => ({
       id: evt.id,
       title: evt.title,
+      location: evt.location ?? "",
       start: parseWallClockDate(evt.start_time),
       end: parseWallClockDate(evt.end_time),
       subShifts: (evt.sub_shifts || [])
@@ -185,7 +191,7 @@ export default function AdminSchedule() {
   const handleSaveEvent = async (evt: any) => {
     setIsSaving(true);
     try {
-      const { id, title, startDate, endDate, startTime, endTime, subShifts } = evt;
+      const { id, title, location, startDate, endDate, startTime, endTime, subShifts } = evt;
       
       // Generate all dates between start and end date (inclusive)
       const dates: string[] = [];
@@ -203,6 +209,7 @@ export default function AdminSchedule() {
         // For editing, only update the single event
         let payload: any = {
           title,
+          location: location ?? "",
           start_time: `${startDate}T${startTime}:00.000Z`,
           end_time: `${endDate}T${endTime}:00.000Z`,
           sub_shifts: subShifts.map((s: any) => {
@@ -234,6 +241,7 @@ export default function AdminSchedule() {
         for (const dateStr of dates) {
           const payload = {
             title,
+            location: location ?? "",
             start_time: `${dateStr}T${startTime}:00.000Z`,
             end_time: `${dateStr}T${endTime}:00.000Z`,
             sub_shifts: subShifts.map((s: any) => {
@@ -399,6 +407,7 @@ export default function AdminSchedule() {
         initialEvent={editingEvent ? {
           id: editingEvent.id,
           title: editingEvent.title,
+          location: editingEvent.location,
           start: editingEvent.start,
           end: editingEvent.end,
           subShifts: editingEvent.subShifts,

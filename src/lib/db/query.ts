@@ -9,6 +9,7 @@ const ALLOWED_TABLES = new Set([
   "swap_requests",
   "audit_logs",
   "organization_settings",
+  "delivery_points",
   "user_preferences",
   "user_notification_preferences",
   "auth_users",

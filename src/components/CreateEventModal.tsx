@@ -5,6 +5,7 @@ import { Loader2, Plus, Trash2, UserMinus, X } from "lucide-react";
 import { formatDateInTimezone, formatTimeInTimezone } from "@/lib/timezone";
 import { formatDateTimeRu, roleLabel } from "@/lib/i18n/labels";
 import { isValidUuid } from "@/lib/uuid";
+import type { DeliveryPoint } from "@/lib/delivery-points";
 
 interface RoleAssignee {
   assignmentId: string;
@@ -53,12 +54,13 @@ interface CreateEventModalProps {
   initialEvent?: {
     id: string;
     title: string;
+    location?: string;
     start: Date;
     end: Date;
     subShifts: InitialEventSubShift[];
   };
   timezone: string;
-  deliveryPoints?: string[];
+  deliveryPoints?: DeliveryPoint[];
   isSaving?: boolean;
   onAssignmentsUpdated?: () => void | Promise<void>;
 }
@@ -181,10 +183,19 @@ export default function CreateEventModal({
   if (!isOpen) return null;
 
   const pointOptions = (() => {
-    const names = new Set(deliveryPoints);
+    const names = new Set(deliveryPoints.map((p) => p.name));
     if (title.trim()) names.add(title.trim());
     return Array.from(names);
   })();
+
+  const resolveLocationForTitle = (pointTitle: string): string => {
+    const found = deliveryPoints.find((p) => p.name === pointTitle);
+    if (found) return found.address;
+    if (initialEvent && pointTitle === initialEvent.title) {
+      return initialEvent.location ?? "";
+    }
+    return "";
+  };
 
   const handleAddSubShift = () => {
     setSubShifts([
@@ -311,6 +322,7 @@ export default function CreateEventModal({
     const eventData = {
       id: initialEvent?.id,
       title,
+      location: resolveLocationForTitle(title),
       startDate,
       endDate,
       startTime,
@@ -358,7 +370,7 @@ export default function CreateEventModal({
               </label>
               {pointOptions.length === 0 ? (
                 <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
-                  Список точек пуст. Добавьте точки в разделе «Настройки».
+                  Список точек пуст. Добавьте точки в разделе «Точки доставки».
                 </p>
               ) : (
                 <select

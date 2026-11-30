@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Calendar, Users, ArrowLeftRight, Settings } from "lucide-react";
+import { Calendar, Users, ArrowLeftRight, Settings, MapPin } from "lucide-react";
 import { UI } from "@/lib/i18n/labels";
 
 const navItems = [
   { name: "Слоты", href: "/admin/events", icon: Calendar },
+  { name: "Точки доставки", href: "/admin/delivery-points", icon: MapPin },
   { name: UI.couriers, href: "/admin/volunteers", icon: Users },
   { name: "Замена сменами", href: "/admin/swaps", icon: ArrowLeftRight },
   { name: "Настройки", href: "/admin/settings", icon: Settings },

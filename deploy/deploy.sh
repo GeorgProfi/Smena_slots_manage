@@ -17,8 +17,8 @@ fi
 echo "==> Building images (sequential, lower peak RAM)..."
 COMPOSE_PARALLEL_LIMIT=1 "${COMPOSE[@]}" build migrate app
 
-echo "==> Running database migrations..."
-"${COMPOSE[@]}" run --rm migrate
+chmod +x deploy/migrate.sh
+./deploy/migrate.sh
 
 echo "==> Starting services..."
 "${COMPOSE[@]}" up -d postgres app

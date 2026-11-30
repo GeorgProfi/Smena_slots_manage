@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Прод: пересборка и проверка, что приложение слушает 127.0.0.1:3000 (для nginx).
+# Прод: пересборка, миграции, запуск и проверка 127.0.0.1:3000 (для nginx).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,8 +13,14 @@ if [[ ! -f .env ]]; then
 fi
 
 echo "==> Подсказка: не смешивайте docker-compose.dev.yml с prod (конфликт :3000)"
-echo "==> Сборка и запуск..."
-"${COMPOSE[@]}" up -d --build
+echo "==> Сборка migrate и app..."
+COMPOSE_PARALLEL_LIMIT=1 "${COMPOSE[@]}" build migrate app
+
+chmod +x deploy/migrate.sh
+./deploy/migrate.sh
+
+echo "==> Запуск postgres и app..."
+"${COMPOSE[@]}" up -d postgres app
 
 echo "==> Статус контейнеров:"
 "${COMPOSE[@]}" ps

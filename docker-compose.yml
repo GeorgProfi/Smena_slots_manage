@@ -19,6 +19,8 @@ services:
       timeout: 5s
       retries: 10
 
+  # One-shot: `docker compose run --rm migrate` (see deploy/migrate.sh).
+  # depends_on below only runs migrate on first `up`; redeploy must run migrate.sh again.
   migrate:
     build:
       context: .

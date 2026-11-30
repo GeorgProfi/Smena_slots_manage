@@ -34,5 +34,5 @@ jobs:
             git fetch origin
             git checkout "$DEPLOY_BRANCH"
             git pull --ff-only origin "$DEPLOY_BRANCH"
-            chmod +x deploy/deploy.sh
+            chmod +x deploy/deploy.sh deploy/migrate.sh
             ./deploy/deploy.sh

@@ -26,7 +26,9 @@
 
 1. SSH
 2. `git pull` выбранной ветки
-3. `deploy/deploy.sh`: `docker compose build app` → `migrate` → `up -d`
+3. `deploy/deploy.sh`: сборка → `deploy/migrate.sh` (все новые SQL из `docker/postgres/migrations/`) → `up -d`
+
+Ручной запуск на сервере: `./deploy/deploy.sh` или `./deploy/prod-up.sh` (с проверкой HTTP). Только `docker compose up` **не** применяет новые миграции после первого раза — всегда вызывайте `deploy/migrate.sh`.
 
 ### Секреты в GitHub (Settings → Secrets and variables → Actions)
 

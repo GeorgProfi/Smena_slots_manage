@@ -7,10 +7,10 @@ on:
         description: Ветка на сервере
         type: choice
         required: true
-        default: classic_auth
+        default: main
         options:
-          - classic_auth
           - main
+          - classic_auth
 
 jobs:
   deploy:

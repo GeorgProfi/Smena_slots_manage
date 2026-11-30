@@ -78,6 +78,33 @@ export function combineDateAndTimeInTimezone(
 }
 
 /**
+ * YYYY-MM-DD from the Date's local calendar day (same as date-fns month grid / getDate()).
+ * Use for admin calendar clicks — not UTC and not org timezone offset.
+ */
+export function formatLocalCalendarDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Inclusive list of YYYY-MM-DD between start and end (local calendar fields). */
+export function eachCalendarDateYmd(startYmd: string, endYmd: string): string[] {
+  const parse = (s: string) => {
+    const [y, m, d] = s.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const dates: string[] = [];
+  const current = parse(startYmd);
+  const end = parse(endYmd);
+  while (current <= end) {
+    dates.push(formatLocalCalendarDate(current));
+    current.setDate(current.getDate() + 1);
+  }
+  return dates;
+}
+
+/**
  * Format a date to YYYY-MM-DD in the organization's timezone
  */
 export function formatDateInTimezone(

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Прод: пересборка, миграции, запуск и проверка 127.0.0.1:3000 (для nginx).
+# Запуск: bash deploy/prod-up.sh
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT"
 
 COMPOSE=(docker compose -f docker-compose.yml -f docker-compose.prod.yml)
@@ -16,8 +18,7 @@ echo "==> Подсказка: не смешивайте docker-compose.dev.yml �
 echo "==> Сборка migrate и app..."
 COMPOSE_PARALLEL_LIMIT=1 "${COMPOSE[@]}" build migrate app
 
-chmod +x deploy/migrate.sh
-./deploy/migrate.sh
+bash "$SCRIPT_DIR/migrate.sh"
 
 echo "==> Запуск postgres и app..."
 "${COMPOSE[@]}" up -d postgres app

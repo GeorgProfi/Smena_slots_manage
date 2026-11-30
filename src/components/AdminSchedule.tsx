@@ -18,7 +18,7 @@ import {
 } from "date-fns";
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import CreateEventModal from "./CreateEventModal";
-import { combineDateAndTimeInTimezone } from "@/lib/timezone";
+import { combineDateAndTimeInTimezone, eachCalendarDateYmd } from "@/lib/timezone";
 import type { DeliveryPoint } from "@/lib/delivery-points";
 import { isValidUuid } from "@/lib/uuid";
 import { formatMonthYearRu } from "@/lib/i18n/labels";
@@ -193,17 +193,7 @@ export default function AdminSchedule() {
     try {
       const { id, title, location, startDate, endDate, startTime, endTime, subShifts } = evt;
       
-      // Generate all dates between start and end date (inclusive)
-      const dates: string[] = [];
-      const current = new Date(startDate);
-      const end = new Date(endDate);
-      while (current <= end) {
-        const year = current.getFullYear();
-        const month = String(current.getMonth() + 1).padStart(2, '0');
-        const day = String(current.getDate()).padStart(2, '0');
-        dates.push(`${year}-${month}-${day}`);
-        current.setDate(current.getDate() + 1);
-      }
+      const dates = eachCalendarDateYmd(startDate, endDate);
 
       if (id) {
         // For editing, only update the single event

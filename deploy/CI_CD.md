@@ -10,15 +10,17 @@
 
 ## CD (только вручную)
 
-Автодеплой после push **отключён**. Варианты:
+Автодеплой после push **отключён**. После `git push` в **CI** джоб **Deploy (manual stage)** всегда **Skipped** — это нормально: условие `workflow_dispatch` + галочка «задеплоить» не выполняется при обычном push. Повторный запуск того же run (**Re-run jobs**) деплой **не** включит.
 
-### 1. Workflow **Deploy** (только выкладка)
+### 1. Workflow **Deploy** (рекомендуется)
 
-**Actions → Deploy → Run workflow** — выберите ветку (`classic_auth` / `main`) и запустите.
+1. GitHub → **Actions**
+2. Слева выберите workflow **Deploy** (не «CI»)
+3. **Run workflow** → ветка **main** → Run
 
 ### 2. Workflow **CI** с деплоем после проверок
 
-**Actions → CI → Run workflow** — включите **«После успешного CI задеплоить на сервер»**, выберите ветку.
+**Actions → CI → Run workflow** (не run от push!) — включите **«После успешного CI задеплоить на сервер»**, выберите ветку **main**.
 
 Оба варианта используют окружение **`production`** (в GitHub: *Settings → Environments → production* можно включить **Required reviewers** — дополнительная ручная кнопка «Approve deployment»).
 
@@ -65,6 +67,18 @@ chmod +x deploy/deploy.sh
 ```
 
 Публичный ключ от пары для `DEPLOY_SSH_KEY` добавьте в `~/.ssh/authorized_keys` пользователя деплоя.
+
+### Деплой по SSH (вручную на сервере)
+
+```bash
+cd ~/Smena_slots_manage   # каталог с docker-compose.yml
+git pull origin main
+bash deploy/deploy.sh     # не source и не ./deploy/deploy.sh без chmod +x
+```
+
+`Permission denied` на `./deploy/deploy.sh` — файл не исполняемый: используйте `bash deploy/deploy.sh` или `chmod +x deploy/deploy.sh deploy/migrate.sh deploy/prod-up.sh`.
+
+**Не** запускайте `source deploy/deploy.sh` — скрипт сменит каталог в текущей shell и сломает пути к compose.
 
 ## Локально
 

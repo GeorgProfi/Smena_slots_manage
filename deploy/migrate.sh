@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Apply pending SQL migrations (docker/postgres/migrations) via the migrate service.
+# Запуск: bash deploy/migrate.sh (из корня репозитория)
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT"
 
 COMPOSE=(docker compose -f docker-compose.yml -f docker-compose.prod.yml)

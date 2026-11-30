@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, Plus, Trash2, UserMinus, X } from "lucide-react";
-import { formatDateInTimezone, formatTimeInTimezone } from "@/lib/timezone";
+import { formatLocalCalendarDate, formatTimeInTimezone } from "@/lib/timezone";
 import { formatDateTimeRu, roleLabel } from "@/lib/i18n/labels";
 import { isValidUuid } from "@/lib/uuid";
 import type { DeliveryPoint } from "@/lib/delivery-points";
@@ -79,10 +79,10 @@ export default function CreateEventModal({
 }: CreateEventModalProps) {
   const [title, setTitle] = useState("");
   const [startDate, setStartDate] = useState(
-    initialDate ? initialDate.toISOString().split("T")[0] : ""
+    initialDate ? formatLocalCalendarDate(initialDate) : ""
   );
   const [endDate, setEndDate] = useState(
-    initialDate ? initialDate.toISOString().split("T")[0] : ""
+    initialDate ? formatLocalCalendarDate(initialDate) : ""
   );
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("17:00");
@@ -171,10 +171,10 @@ export default function CreateEventModal({
     }
 
     // Creating new event
-    const isoDate = formatDateInTimezone(initialDate ?? new Date(), timezone);
+    const dayYmd = formatLocalCalendarDate(initialDate ?? new Date());
     setTitle("");
-    setStartDate(isoDate);
-    setEndDate(isoDate);
+    setStartDate(dayYmd);
+    setEndDate(dayYmd);
     setStartTime("09:00");
     setEndTime("17:00");
     setSubShifts([]);

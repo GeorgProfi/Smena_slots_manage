@@ -13,10 +13,10 @@ on:
       deploy_branch:
         description: Ветка для деплоя (если deploy_after_ci включён)
         type: choice
-        default: classic_auth
+        default: main
         options:
-          - classic_auth
           - main
+          - classic_auth
 
 concurrency:
   group: ci-${{ github.ref }}
